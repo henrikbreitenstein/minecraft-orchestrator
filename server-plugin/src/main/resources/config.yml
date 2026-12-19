@@ -1,0 +1,94 @@
+
+
+game-modes:
+  mode_a:
+    min-players: 8
+    max-players: 8
+
+  mode_b:
+    min-players: 16
+    max-players: 16
+
+main-lobby:
+  world: world
+  x: 0
+  y: 100
+  z: 0
+
+# Each location is the center of a square stone platform. Platforms are built
+# on plugin startup and remain in the world after the server stops.
+platforms:
+  main-lobby:
+    world: world
+    x: 0
+    y: 100
+    z: 0
+    size: 21
+  pregame-1:
+    world: world
+    x: 100
+    y: 100
+    z: 0
+    size: 21
+  pregame-2:
+    world: world
+    x: 200
+    y: 100
+    z: 0
+    size: 21
+  game-map-1:
+    world: world
+    x: 300
+    y: 100
+    z: 0
+    size: 49
+  game-map-2:
+    world: world
+    x: 400
+    y: 100
+    z: 0
+    size: 49
+
+anti-spam:
+  enabled: true
+  command-window-ms: 2000
+  max-commands: 3
+  inconsistent-decisions:
+    enabled: true
+    false-positive-chance: 0.10
+    false-negative-chance: 0.15
+
+anti-afk:
+  enabled: true
+  stationary-time-seconds: 120
+
+afk-area:
+  world: world
+  x: 30
+  y: 101
+  z: 30
+
+bot-behavior:
+  expected-client-count: 16
+
+orchestration:
+  controller: ExampleBot02
+  game-mode: mode_b
+  party-size: 4
+  players:
+    - ExampleBot01
+    - ExampleBot02
+    - ExampleBot03
+    - ExampleBot04
+    - ExampleBot05
+    - ExampleBot06
+    - ExampleBot07
+    - ExampleBot08
+    - ExampleBot09
+    - ExampleBot10
+    - ExampleBot11
+    - ExampleBot12
+    - ExampleBot13
+    - ExampleBot14
+    - ExampleBot15
+    - ExampleBot16

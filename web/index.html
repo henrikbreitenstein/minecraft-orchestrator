@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Minecraft Orchestrator</title>
+  <style>
+    :root { color-scheme:dark; --bg:#0b1013; --panel:#111a1e; --line:#28383b; --text:#e7f0eb; --muted:#9aadaa; --green:#8bdf9b; --red:#ff776e; --yellow:#e8c77b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 15% 0%,#162b28 0,transparent 34rem),var(--bg); color:var(--text); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    button { font:inherit; color:var(--text); background:#1a282b; border:1px solid #304346; border-radius:10px; padding:11px 14px; cursor:pointer; transition:.15s ease; }
+    button:hover:not(:disabled) { transform:translateY(-1px); border-color:#52765f; background:#20332e; }
+    button:disabled { opacity:.42; cursor:not-allowed; }
+    .shell { max-width:1180px; margin:auto; padding:34px 28px 54px; }
+    header { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:28px; }
+    .eyebrow { color:var(--green); text-transform:uppercase; letter-spacing:.16em; font-size:11px; font-weight:750; }
+    h1 { margin:6px 0 4px; font-size:clamp(28px,4vw,40px); letter-spacing:-.04em; line-height:1.1; }
+    .sub { color:var(--muted); margin:0; }
+    .local-badge { display:flex; gap:9px; align-items:center; border:1px solid #315143; background:#13211d; border-radius:999px; color:#b9edc2; padding:9px 13px; font-size:12px; white-space:nowrap; }
+    .dot { height:8px; width:8px; border-radius:50%; background:var(--green); box-shadow:0 0 12px #8bdf9b88; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr); gap:18px; align-items:start; }
+    .stack { display:grid; gap:18px; }
+    .panel { background:linear-gradient(145deg,#131d20,#101719); border:1px solid var(--line); border-radius:17px; padding:20px; box-shadow:0 12px 35px #0002; }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:15px; }
+    h2 { font-size:16px; margin:0; letter-spacing:-.01em; }
+    .hint { color:var(--muted); font-size:12px; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .actions button { min-height:48px; font-weight:700; }
+    .primary { color:#07120b; border-color:var(--green); background:var(--green); font-weight:750; }
+    .primary:hover:not(:disabled) { background:#a9f1b3; }
+    .logout { border-color:#766c48; background:#28271d; color:#f0dfa9; }
+    .logout:hover:not(:disabled) { border-color:#b29e5d; background:#36321f; }
+    .disconnect { border-color:#8e4b50; background:#351d20; color:#ffd5d1; }
+    .disconnect:hover:not(:disabled) { border-color:#d66b68; background:#4a2327; }
+    .statusline { margin-top:15px; display:flex; gap:9px; align-items:center; color:var(--muted); font-size:13px; }
+    .statusline .dot { background:#647270; box-shadow:none; }
+    .statusline.online { color:#b8eac1; }
+    .statusline.online .dot { background:var(--green); box-shadow:0 0 12px #8bdf9b88; }
+    .summary { display:flex; flex-wrap:wrap; gap:8px; margin-top:13px; }
+    .pill { border:1px solid #2a3a3d; border-radius:999px; background:#0d1416; padding:4px 9px; color:#aebeba; font-size:11px; }
+    .bot-roster { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 14px; margin-top:15px; max-height:310px; overflow:auto; }
+    .roster-item { display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid #233236; padding:5px 2px; font-size:12px; }
+    .roster-detail { color:var(--muted); text-align:right; }
+    .roster-detail.connected,.roster-detail.authenticated { color:var(--green); }
+    .roster-detail.error,.roster-detail.kicked { color:var(--red); }
+    .roster-detail.awaiting_sign_in,.roster-detail.retry_wait { color:var(--yellow); }
+    .notice { border-left:3px solid #5e9f70; color:#aabbb4; background:#101a17; padding:10px 12px; border-radius:0 9px 9px 0; font-size:12px; margin-top:15px; }
+    .notice.manual { border-color:var(--yellow); color:#ead9ad; background:#221e14; }
+    .events { height:590px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding-right:4px; }
+    .event { border:1px solid #233236; background:#0d1416; border-radius:10px; padding:9px 11px; }
+    .event-top { display:flex; justify-content:space-between; gap:12px; color:#8fa39e; font-size:10px; text-transform:uppercase; letter-spacing:.08em; }
+    .event-message { margin-top:4px; overflow-wrap:anywhere; font-size:13px; }
+    .event.error .event-message { color:var(--red); }
+    .event.auth .event-message { color:#d5cf9e; }
+    .empty { color:#71817e; text-align:center; padding:45px 12px; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translate(-50%,20px); background:#e7f0eb; color:#0b1210; padding:10px 16px; border-radius:10px; opacity:0; pointer-events:none; transition:.2s; box-shadow:0 10px 30px #0006; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    @media(max-width:850px) { .layout { grid-template-columns:1fr; } .events { height:300px; } }
+    @media(max-width:560px) { .shell { padding:22px 14px 40px; } header { display:block; } .local-badge { display:inline-flex; margin-top:16px; } .bot-roster { grid-template-columns:1fr; } .panel { padding:16px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div><div class="eyebrow">Local control room</div><h1>Minecraft Orchestrator</h1><p class="sub">Sign in once, connect the fleet, and choose how bot sessions end.</p></div>
+      <div class="local-badge"><span class="dot"></span> Bound to this computer only</div>
+    </header>
+    <div class="layout">
+      <section class="stack">
+        <article class="panel">
+          <div class="panel-head"><h2>Fleet control</h2><span class="hint" id="operationText">Ready</span></div>
+          <div class="actions">
+            <button class="primary" id="loginAllBtn">Login all bots</button>
+            <button class="primary" id="connectAllBtn">Connect all bots</button>
+            <button class="logout" id="logoutAllBtn" title="Gracefully end bot sessions without clearing saved sign-in.">Log out all</button>
+            <button class="disconnect" id="disconnectAllBtn" title="Force-close bot connections without clearing saved sign-in.">Disconnect all</button>
+          </div>
+          <div class="statusline" id="statusline"><span class="dot"></span><span id="statusText">Loading fleet status…</span></div>
+          <div class="summary" id="summary"></div>
+          <div class="bot-roster" id="botRoster" aria-live="polite"></div>
+          <div class="notice">Login prompts run one at a time with a 10-second pause between accounts. Failed attempts retry after 10, 20, then 30 seconds. Account identifiers and token files stay on this computer. Server support targets Spigot 1.8.8; Minecraft 1.8.9 clients use the compatible legacy protocol.</div>
+          <div class="notice manual" id="manualNotice" hidden></div>
+        </article>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Activity</h2><button id="clearEventsBtn" class="hint">Clear</button></div>
+        <div class="events" id="events"><div class="empty">Use a fleet action to see progress and server responses here.</div></div>
+      </section>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    const controlToken = '__CONTROL_TOKEN__';
+    const $ = id => document.getElementById(id);
+    let eventCursor = 0;
+    let renderedEvents = 0;
+    let toastTimer;
+    let statusSnapshot = null;
+
+    function showToast(message) {
+      $('toast').textContent = message;
+      $('toast').classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: { ...(options.headers || {}), ...(options.method === 'POST' ? { 'Content-Type':'application/json', 'X-Control-Token':controlToken } : {}) },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+      return data;
+    }
+
+    async function action(name) {
+      return api('/api/control', { method:'POST', body:JSON.stringify({ action:name }) });
+    }
+
+    function setBusy(button, busy, label) {
+      button.disabled = busy;
+      button.textContent = busy ? label : button.dataset.label;
+    }
+
+    async function runAction(name, button, busyLabel, successMessage) {
+      button.dataset.label ||= button.textContent;
+      button.disabled = true;
+      button.textContent = busyLabel;
+      try {
+        await action(name);
+        showToast(successMessage);
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        button.textContent = button.dataset.label;
+        await refreshStatus();
+      }
+    }
+
+    function appendEvent(event) {
+      if (renderedEvents === 0 || $('events').querySelector('.empty')) $('events').replaceChildren();
+      const article = document.createElement('div'); article.className = `event ${event.type}`;
+      const top = document.createElement('div'); top.className = 'event-top';
+      const who = document.createElement('span'); who.textContent = `${event.botId} · ${event.type.replaceAll('_',' ')}`;
+      const when = document.createElement('span'); when.textContent = new Date().toLocaleTimeString();
+      const message = document.createElement('div'); message.className = 'event-message'; message.textContent = event.message;
+      top.append(who, when); article.append(top, message); $('events').prepend(article);
+      while ($('events').children.length > 120) $('events').lastElementChild.remove();
+      renderedEvents++;
+    }
+
+    async function pollEvents() {
+      const data = await api('/api/events', { headers:{ 'X-Event-Cursor':String(eventCursor) } });
+      for (const event of data.events) appendEvent(event);
+      eventCursor = data.next;
+    }
+
+    function countBy(bots, predicate) { return bots.filter(predicate).length; }
+
+    async function refreshStatus() {
+      const data = await api('/api/status');
+      statusSnapshot = data;
+      const bots = data.bots.filter(bot => !bot.manual);
+      const online = countBy(bots, bot => bot.connected);
+      const loggedIn = countBy(bots, bot => bot.authStatus === 'authenticated');
+      const active = data.operation !== 'idle' && data.operation !== 'aborted';
+      $('operationText').textContent = active ? data.operation.replaceAll('_',' ') : data.operation === 'aborted' ? 'Aborted · ready' : 'Ready';
+      $('statusline').classList.toggle('online', online === bots.length && bots.length > 0);
+      $('statusText').textContent = `${online}/${bots.length} connected · ${loggedIn}/${bots.length} logged in`;
+      $('summary').replaceChildren(...[
+        `${bots.length} managed bots`, `${loggedIn} authenticated`, `${online} connected`,
+        data.manualClientId ? `${data.manualClientId} reserved for you` : null,
+      ].filter(Boolean).map(label => { const pill=document.createElement('span'); pill.className='pill'; pill.textContent=label; return pill; }));
+
+      const loginReady = bots.length > 0 && bots.every(bot => bot.authStatus === 'authenticated');
+      const allConnected = bots.length > 0 && bots.every(bot => bot.connected);
+      $('loginAllBtn').disabled = active || bots.length === 0;
+      $('connectAllBtn').disabled = active || !loginReady || allConnected;
+      $('logoutAllBtn').disabled = Boolean(data.aborting) || (online === 0 && !active);
+      $('disconnectAllBtn').disabled = Boolean(data.aborting) || (online === 0 && !active);
+
+      $('botRoster').replaceChildren(...data.bots.map(bot => {
+        const row=document.createElement('div'); row.className='roster-item';
+        const id=document.createElement('span'); id.textContent=bot.id;
+        const detail=document.createElement('span');
+        if (bot.manual) { detail.textContent='manual'; detail.className='roster-detail'; }
+        else {
+          const connection = bot.connected ? 'connected' : bot.status;
+          const auth = bot.authStatus === 'authenticated' ? 'logged in' : bot.authStatus.replaceAll('_',' ');
+          detail.textContent=`${connection} · ${auth}`;
+          detail.className=`roster-detail ${bot.connected ? 'connected' : bot.status} ${bot.authStatus}`;
+        }
+        row.append(id,detail); return row;
+      }));
+
+      if (data.manualClientId) {
+        $('manualNotice').hidden=false;
+        $('manualNotice').textContent=`${data.manualClientId} stays reserved for your Minecraft client during login and connect. Join ${data.serverAddress} with Minecraft 1.8.9. Log out all gracefully ends managed bot sessions; Disconnect all force-closes them. Both preserve saved sign-in.`;
+      }
+    }
+
+    $('loginAllBtn').addEventListener('click', () => runAction('login-all',$('loginAllBtn'),'Logging in…','Login all started'));
+    $('connectAllBtn').addEventListener('click', () => runAction('connect-all',$('connectAllBtn'),'Connecting…','Connect all started'));
+    $('logoutAllBtn').addEventListener('click', () => runAction('logout-all',$('logoutAllBtn'),'Logging out…','Bot sessions ended · sign-in preserved'));
+    $('disconnectAllBtn').addEventListener('click', () => runAction('disconnect-all',$('disconnectAllBtn'),'Disconnecting…','Bot connections closed · sign-in preserved'));
+    $('clearEventsBtn').addEventListener('click', () => { $('events').innerHTML='<div class="empty">Activity cleared. New events will appear here.</div>'; renderedEvents=0; });
+
+    refreshStatus().catch(error => { $('statusText').textContent=error.message; showToast(error.message); });
+    pollEvents().catch(()=>{});
+    setInterval(() => { refreshStatus().catch(()=>{}); pollEvents().catch(()=>{}); }, 1000);
+  </script>
+</body>
+</html>

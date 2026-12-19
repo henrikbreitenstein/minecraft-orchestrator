@@ -1,0 +1,35 @@
+# Local account identifiers and machine-specific configuration
+/config/accounts.yaml
+/config/clients.yaml
+
+# Authentication tokens and local runtime data
+/minecraft-client/auth/
+/minecraft-client/bot_usernames.json
+/logs/
+*.log
+
+# Dependencies and generated files
+node_modules/
+**/node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/server-plugin/target/
+/server-plugin/.maven-repository/
+
+# Local credentials, certificates, and IDE state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

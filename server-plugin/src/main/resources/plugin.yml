@@ -1,0 +1,21 @@
+
+
+name: MinecraftOrchestrator
+version: 1.0.0
+main: com.minecraftorchestrator.Main
+author: MinecraftOrchestrator
+description: Matchmaking and local fleet orchestration for legacy Minecraft servers
+
+commands:
+  p:
+    description: Party management
+    usage: /p <player>
+  play:
+    description: Enter matchmaking
+    usage: /play <game_mode>
+  gamefinish:
+    description: Finish a simulated game and return players to the main lobby
+    usage: /gamefinish <lobby-id>
+  orchestrate:
+    description: Start or abort the configured full fleet from the local UI
+    usage: /orchestrate <start|abort>

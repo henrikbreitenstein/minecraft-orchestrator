@@ -1,0 +1,23 @@
+project:
+  name: minecraft-orchestrator
+  debug: true
+
+simulation:
+  client_count: 16
+  team_size: 4
+  team_count: 4
+
+monitoring:
+  heartbeat_interval: 5
+  connection_timeout: 30
+
+logging:
+  level: INFO
+  console: true
+  file_logging: true
+  directory: logs
+
+connections:
+  max_concurrency: 4
+  max_retries: 2
+  retry_delay: 1.0

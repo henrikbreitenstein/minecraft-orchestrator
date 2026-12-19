@@ -1,1 +1,2 @@
 pytest-asyncio
+PyYAML>=6.0
